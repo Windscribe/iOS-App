@@ -18,7 +18,7 @@ enum IPState: Equatable {
 protocol IPRepository {
     var ipState: CurrentValueSubject<IPState?, Never> { get }
     var currentIp: CurrentValueSubject<String?, Never> { get }
-    func getIp(usePingTest: Bool) async throws
+    func getIp(useTunnelTest: Bool) async throws
     func getIp() async throws
 }
 
@@ -85,26 +85,26 @@ class IPRepositoryImpl: IPRepository {
     }
 
     func getIp() async throws {
-        try await getIp(usePingTest: false)
+        try await getIp(useTunnelTest: false)
     }
 
     /// Fetches the current IP from the API and updates Preferences
-    /// - Parameter usePingTest: If true, uses pingTest endpoint for connectivity check. If false (default), uses /myip endpoint.
-    func getIp(usePingTest: Bool) async throws {
+    /// - Parameter useTunnelTest: If true, runs the WSNet tunnel test for connectivity validation. If false (default), uses /myip endpoint.
+    func getIp(useTunnelTest: Bool) async throws {
         let lastState = ipState.value
 
         // Only show .updating if we don't have a valid IP already
         // This keeps the cached IP visible while fetching fresh data
         if case .available(_)? = lastState {
             // Keep showing cached IP while updating in background
-            logger.logI("IPRepositoryImpl", "Fetching fresh IP while keeping cached IP visible (usePingTest: \(usePingTest))")
+            logger.logI("IPRepositoryImpl", "Fetching fresh IP while keeping cached IP visible (useTunnelTest: \(useTunnelTest))")
         } else {
             updateState(.updating)
         }
 
         do {
-            let ipAddress = try await apiManager.getIp(usePingTest: usePingTest)
-            guard !usePingTest else {
+            let ipAddress = try await apiManager.getIp(useTunnelTest: useTunnelTest)
+            guard !useTunnelTest else {
                 // if it was just for testing conectivity do not update the ip
                 logger.logI("IPRepositoryImpl", "IP connectivity found with: \(ipAddress.redactedIP)")
                 await MainActor.run {

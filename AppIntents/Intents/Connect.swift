@@ -69,7 +69,7 @@ struct Connect: AppIntent, WidgetConfigurationIntent {
                 if activeManager.connection.status == .connected {
                     WidgetCenter.shared.reloadTimelines(ofKind: "HomeWidget")
                     logger.logI(tag, "Connected to VPN.")
-                    pinIP(proto: protocolType)
+                    pinIP()
                     return .result(dialog: .responseSuccess)
                 }
                 iterations += 1
@@ -85,18 +85,11 @@ struct Connect: AppIntent, WidgetConfigurationIntent {
         }
     }
 
-    private func pinIP(proto: String) {
+    private func pinIP() {
         Task {
-            let currentHost = preferences.getLastNodeIP() ?? ""
-            let isWireguard = proto == "WireGuard"
+            guard !preferences.isCustomConfigSelected() else { return }
             try? await Task.sleep(nanoseconds: 1_000_000_000)
-            if isWireguard {
-                logger.logI(tag,"Bridge API - WSNEt - set host for wireguard: \(currentHost)")
-                bridgeAPI.setCurrentHost(currentHost)
-            } else {
-                bridgeAPI.setCurrentHost("")
-            }
-
+            bridgeAPI.setCurrentNodeId(preferences.getLastNodeId())
             bridgeAPI.setConnectedState(true)
 
             if !preferences.getIgnorePinIP() {

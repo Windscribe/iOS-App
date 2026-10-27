@@ -11,7 +11,7 @@ protocol WSNetBridgeAPIType {
     func setIgnoreSslErrors(_ ignore: Bool)
     func hasSessionToken() -> Bool
     func setApiAvailableCallback(_ callback: @escaping (Bool) -> Void)
-    func setCurrentHost(_ host: String)
+    func setCurrentNodeId(_ nodeId: Int32)
 
     func rotateIp() async throws -> (Int32, String)
     func pinIp(ip: String) async throws -> (Int32, String)

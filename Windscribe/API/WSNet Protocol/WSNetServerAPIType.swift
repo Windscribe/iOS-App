@@ -162,8 +162,6 @@ protocol WSNetServerAPIType {
     func debugLog(_ username: String,
                   strLog: String,
                   callback: @escaping (Int32, String) -> Void) -> WSNetCancelableCallback
-    func pingTest(_ timeoutMs: UInt32,
-                  callback: @escaping (Int32, String) -> Void) -> WSNetCancelableCallback
     func myIP(_ callback: @escaping (Int32, String) -> Void) -> WSNetCancelableCallback
     func notifications(_ authHash: String,
                        pcpid: String,

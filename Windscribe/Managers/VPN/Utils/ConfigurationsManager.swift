@@ -95,12 +95,6 @@ class ConfigurationsManager {
         }
     }
 
-    /// Number of times to retry connectivity test
-    let maxConnectivityTestAttempts = 3
-
-    /// Delay between connectivity test attempt.
-    let delayBetweenConnectivityAttempts: UInt64 = 500_000_000
-
     /// NETunnelProvider mangers safe for concurrent use.
     var wgTunnelManager: NETunnelProviderManager?
     var opTunnelManager: NETunnelProviderManager?

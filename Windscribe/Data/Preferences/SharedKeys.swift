@@ -34,6 +34,7 @@ enum SharedKeys {
     static let serverSettings = "ServerSettings"
     static let lasUsedNodeIP = "LastUsedNodeIP"
     static let ignorePinIP = "IgnorePinIP"
+    static let lastUsedNodeId = "LastUsedNodeId"
 
     // UserPreferenceManager
     static let orderLocationsBy = "OrderLocationsBy"

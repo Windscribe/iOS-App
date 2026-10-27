@@ -10,13 +10,16 @@ import Foundation
 import Swinject
 
 class APIManagerImpl: APIManager {
-    var api: WSNetServerAPIType
-    var bridgeApi: WSNetBridgeAPIType
-    private let logger: FileLogger
+    // MARK: - Properties
+
     let apiUtil: APIUtilService
     let preferences: Preferences
     let deviceAttesting: any DeviceAttesting
+    let tunnelTest: any TunnelTesting
+    private let logger: FileLogger
 
+    var api: WSNetServerAPIType
+    var bridgeApi: WSNetBridgeAPIType
     private var _userSessionRepository: UserSessionRepository?
     var userSessionRepository: UserSessionRepository? {
         get {
@@ -30,17 +33,21 @@ class APIManagerImpl: APIManager {
         }
     }
 
+    // MARK: - Initialization
+
     init(api: WSNetServerAPIType,
          bridgeApi: WSNetBridgeAPIType,
          logger: FileLogger,
          apiUtil: APIUtilService,
          preferences: Preferences,
-         deviceAttesting: any DeviceAttesting) {
+         deviceAttesting: any DeviceAttesting,
+         tunnelTest: any TunnelTesting = WSNetTunnelTestRunner()) {
         self.api = api
         self.bridgeApi = bridgeApi
         self.logger = logger
         self.apiUtil = apiUtil
         self.preferences = preferences
         self.deviceAttesting = deviceAttesting
+        self.tunnelTest = tunnelTest
     }
 }

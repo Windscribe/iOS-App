@@ -5,9 +5,11 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@class WSNetHttpRequest;
-@class WSNetCancelableCallback;
 @class WSNetRequestError;
+@class WSNetDnsRequestResult;
+@class WSNetCancelableCallback;
+@class WSNetDnsResolver;
+@class WSNetHttpRequest;
 
 @interface WSNetHttpNetworkManager : BridgeObject
 

@@ -5,6 +5,11 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+@class WSNetRequestError;
+@class WSNetDnsRequestResult;
+@class WSNetCancelableCallback;
+@class WSNetDnsResolver;
+
 @interface WSNetHttpRequest : BridgeObject
 
 -(NSString*)url;
@@ -38,6 +43,8 @@ NS_ASSUME_NONNULL_BEGIN
 -(BOOL)isEnableFreshConnect;
 -(void)setSessionToken:(NSString*)token;
 -(NSString*)sessionToken;
+-(void)setIpFamily:(int)ipFamily;
+-(int)ipFamily;
 
 @end
 

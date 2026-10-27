@@ -71,8 +71,9 @@ struct ShowLocation: AppIntent, WidgetConfigurationIntent, CustomIntentMigratedA
     }
 
     func getMyIp() async throws -> String {
-        return try await apiUtil.makeApiCall(modalType: String.self) { completion in
-            self.resolver.getApi().pingTest(5000, callback: completion)
+        let response = try await apiUtil.makeApiCall(modalType: MyIP.self) { completion in
+            self.resolver.getApi().myIP(completion)
         }
+        return response.userIp
     }
 }

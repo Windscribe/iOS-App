@@ -12,7 +12,7 @@ import Foundation
 class MockWSNetBridgeAPI: WSNetBridgeAPIType {
 
     // Mock Configuration
-    var mockCurrentHost: String = ""
+    var mockCurrentNodeId: Int32 = 0
     var mockResult: (Int32, String) = (0, "")
     var mockHasSessionToken: Bool = false
     var mockIgnoreSslErrors: Bool = false
@@ -20,7 +20,7 @@ class MockWSNetBridgeAPI: WSNetBridgeAPIType {
     var mockApiAvailableCallback: ((Bool) -> Void)?
 
     // Tracking
-    var setCurrentHostCalled = false
+    var setCurrentNodeIdCalled = false
     var setIgnoreSslErrorsCalled = false
     var setConnectedStateCalled = false
     var setApiAvailableCallbackCalled: Bool = false
@@ -28,21 +28,21 @@ class MockWSNetBridgeAPI: WSNetBridgeAPIType {
     var pinIpCalled = false
     var hasSessionTokenCalled = false
 
-    var lastCurrentHost: String?
+    var lastCurrentNodeId: Int32?
     var lastIgnoreSslErrors: Bool?
     var lastConnectedState: Bool?
 
-    var setCurrentHostCallCount = 0
+    var setCurrentNodeIdCallCount = 0
     var setIgnoreSslErrorsCallCount = 0
     var setConnectedStateCallCount = 0
 
     // WSNetBridgeAPI Implementation
 
-    func setCurrentHost(_ host: String) {
-        setCurrentHostCalled = true
-        setCurrentHostCallCount += 1
-        lastCurrentHost = host
-        mockCurrentHost = host
+    func setCurrentNodeId(_ nodeId: Int32) {
+        setCurrentNodeIdCalled = true
+        setCurrentNodeIdCallCount += 1
+        lastCurrentNodeId = nodeId
+        mockCurrentNodeId = nodeId
     }
 
     func setIgnoreSslErrors(_ ignore: Bool) {
@@ -86,23 +86,23 @@ class MockWSNetBridgeAPI: WSNetBridgeAPIType {
     }
 
     func reset() {
-        mockCurrentHost = ""
+        mockCurrentNodeId = 0
         mockResult = (0, "")
         mockHasSessionToken = false
         mockIgnoreSslErrors = false
         mockConnectedState = false
         mockApiAvailableCallback = nil
-        setCurrentHostCalled = false
+        setCurrentNodeIdCalled = false
         setIgnoreSslErrorsCalled = false
         setConnectedStateCalled = false
         setApiAvailableCallbackCalled = false
         rotateIPCalled = false
         pinIpCalled = false
         hasSessionTokenCalled = false
-        lastCurrentHost = nil
+        lastCurrentNodeId = nil
         lastIgnoreSslErrors = nil
         lastConnectedState = nil
-        setCurrentHostCallCount = 0
+        setCurrentNodeIdCallCount = 0
         setIgnoreSslErrorsCallCount = 0
         setConnectedStateCallCount = 0
     }

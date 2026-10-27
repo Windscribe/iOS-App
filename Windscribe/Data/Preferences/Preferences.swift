@@ -168,6 +168,8 @@ protocol Preferences: Sendable {
     func getConnectionTargetType(id: String) -> ConnectionTargetType?
     func saveLastNodeIP(nodeIp: String)
     func getLastNodeIP() -> String?
+    func saveLastNodeId(_ nodeId: Int32)
+    func getLastNodeId() -> Int32
     func saveIgnorePinIP(status: Bool)
     func getIgnorePinIP() -> Bool
 

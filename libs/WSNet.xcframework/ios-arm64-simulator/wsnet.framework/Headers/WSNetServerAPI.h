@@ -30,9 +30,7 @@ NS_ASSUME_NONNULL_BEGIN
 -(WSNetCancelableCallback*)webSession:(NSString*)authHash callback:(void(^)(int, NSString*))callback;
 -(WSNetCancelableCallback*)checkUpdate:(int)updateChannel appVersion:(NSString*)appVersion appBuild:(NSString*)appBuild osVersion:(NSString*)osVersion osBuild:(NSString*)osBuild callback:(void(^)(int, NSString*))callback;
 -(WSNetCancelableCallback*)debugLog:(NSString*)username strLog:(NSString*)strLog callback:(void(^)(int, NSString*))callback;
--(WSNetCancelableCallback*)speedRating:(NSString*)authHash hostname:(NSString*)hostname ip:(NSString*)ip rating:(int32_t)rating callback:(void(^)(int, NSString*))callback;
 -(WSNetCancelableCallback*)staticIps:(NSString*)authHash version:(uint32_t)version callback:(void(^)(int, NSString*))callback;
--(WSNetCancelableCallback*)pingTest:(uint32_t)timeoutMs callback:(void(^)(int, NSString*))callback;
 -(WSNetCancelableCallback*)notifications:(NSString*)authHash pcpid:(NSString*)pcpid callback:(void(^)(int, NSString*))callback;
 -(WSNetCancelableCallback*)getRobertFilters:(NSString*)authHash callback:(void(^)(int, NSString*))callback;
 -(WSNetCancelableCallback*)setRobertFilter:(NSString*)authHash id:(NSString*)id status:(int32_t)status callback:(void(^)(int, NSString*))callback;

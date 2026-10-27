@@ -98,7 +98,7 @@ extension ConfigurationsManager {
     }
 
     /// Loads a WireGuard configuration from a file path.
-    private func wgConfigurationFromPath(path: String) async throws -> WireguardVPNConfiguration {
+    private func wgConfigurationFromPath(path: String, nodeId: Int32 = 0) async throws -> WireguardVPNConfiguration {
         let configData: Data
         do {
             configData = try await fileDatabase.readFile(path: path)
@@ -112,7 +112,7 @@ extension ConfigurationsManager {
             throw VPNConfigurationErrors.configNotFound
         }
         let tunnelConfiguration = try TunnelConfiguration(fromWgQuickConfig: stringData, called: VPNProtocolType.wireGuard.identifier)
-        return WireguardVPNConfiguration(content: tunnelConfiguration)
+        return WireguardVPNConfiguration(content: tunnelConfiguration, nodeId: nodeId)
     }
 
     /// Builds WireGuard configuration for a location based on its type.
@@ -129,7 +129,7 @@ extension ConfigurationsManager {
             let publickey = locationDatacenter.1.wgPubkey
             locationListRepository.saveLastConnectedHost(for: hostname, with: locationDatacenter.1.id)
             try await updateWireguardConfig(ip: ip, hostname: hostname, serverPublicKey: publickey, port: port, ipv6: server.ipv6, vpnSettings: vpnSettings)
-            return try await wgConfigurationFromPath(path: FilePaths.wireGuard)
+            return try await wgConfigurationFromPath(path: FilePaths.wireGuard, nodeId: Int32(exactly: server.id) ?? 0)
 
         case .staticIP:
             let locationId = locationsManager.getLastConnectionTargetId(location: location)
@@ -183,7 +183,7 @@ extension ConfigurationsManager {
             guard let auth = keychainDb.retrieve(username: username) else {
                 throw VPNConfigurationErrors.credentialsNotFound(VPNProtocolType.iKEv2.identifier)
             }
-            return IKEv2VPNConfiguration(username: username, auth: auth, hostname: hostname, ip: ip)
+            return IKEv2VPNConfiguration(username: username, auth: auth, hostname: hostname, ip: ip, nodeId: Int32(exactly: server.id) ?? 0)
         case .staticIP:
             let locationID = locationsManager.getLastConnectionTargetId(location: location)
             let staticLocation = try getStaticIPLocation(id: locationID)
@@ -227,7 +227,7 @@ extension ConfigurationsManager {
             let serverAddress = server.ip2
             locationListRepository.saveLastConnectedHost(for: hostname, with: locationDatacenter.1.id)
             let config = try await editOpenVPNConfig(proto: proto, serverAddress: serverAddress, port: port, x509Name: locationDatacenter.1.ovpnX509, proxyInfo: proxyInfo, userSettings: userSettings)
-            return OpenVPNConfiguration(proto: proto, ip: serverAddress, username: username, password: password, path: config.0, data: config.1)
+            return OpenVPNConfiguration(proto: proto, ip: serverAddress, username: username, password: password, path: config.0, data: config.1, nodeId: Int32(exactly: server.id) ?? 0)
         case .staticIP:
             let staticLocation = try getStaticIPLocation(id: locationId)
             guard let node = Array(staticLocation.nodes).randomElement() else {

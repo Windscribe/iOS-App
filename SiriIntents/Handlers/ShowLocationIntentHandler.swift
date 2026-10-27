@@ -24,9 +24,10 @@ class ShowLocationIntentHandler: NSObject, ShowLocationIntentHandling {
     func handle(intent _: ShowLocationIntent, completion: @escaping (ShowLocationIntentResponse) -> Void) {
         Task {
             do {
-                let ip = try await apiUtil.makeApiCall(modalType: String.self) { completion in
-                    self.api.pingTest(5000, callback: completion)
+                let response = try await apiUtil.makeApiCall(modalType: MyIP.self) { completion in
+                    self.api.myIP(completion)
                 }
+                let ip = response.userIp
 
                 let protocolType = self.preferences.getActiveManagerKey() ?? "WireGuard"
 

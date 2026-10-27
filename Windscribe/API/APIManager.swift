@@ -77,7 +77,7 @@ protocol APIManager {
     func checkUpdate(appVersion: String, appBuild: String, osVersion: String) async throws -> CheckUpdateModel
     func recordInstall(platform: String) async throws -> APIMessage
     func getNotifications(pcpid: String) async throws -> NoticeList
-    func getIp(usePingTest: Bool) async throws -> String
+    func getIp(useTunnelTest: Bool) async throws -> String
     func sendDebugLog(username: String, log: String) async throws -> APIMessage
     func sendTicket(email: String, name: String, subject: String, message: String, category: String, type: String, channel: String, platform: String) async throws -> APIMessage
     func getShakeForDataLeaderboard() async throws -> Leaderboard

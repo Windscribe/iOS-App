@@ -100,7 +100,7 @@ class MockAPIManager: APIManager {
         mockServerList = nil
         mockLocationList = nil
         getIpCalled = false
-        getIpUsedPingTest = nil
+        getIpUsedTunnelTest = nil
         mockIpAddress = nil
         wgUnlockParamsCalled = false
         mockUnblockWgResponse = nil
@@ -513,12 +513,12 @@ class MockAPIManager: APIManager {
     }
 
     var getIpCalled = false
-    var getIpUsedPingTest: Bool?
+    var getIpUsedTunnelTest: Bool?
     var mockIpAddress: String?
 
-    func getIp(usePingTest: Bool = false) async throws -> String {
+    func getIp(useTunnelTest: Bool = false) async throws -> String {
         getIpCalled = true
-        getIpUsedPingTest = usePingTest
+        getIpUsedTunnelTest = useTunnelTest
 
         if shouldThrowError {
             throw customError

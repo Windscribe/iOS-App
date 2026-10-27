@@ -235,23 +235,12 @@ class LifecycleManager: LifecycleManagerType {
     private func testConnectivity() -> Task<Void, Error> {
         return Task { @MainActor in
             do {
-                // Retry up to 3 times
-                var lastError: Error?
-                for attempt in 1...3 {
-                    do {
-                        try await ipRepository.getIp(usePingTest: true)
-                        testTask = nil
-                        self.logger.logI("LifecycleManager", "Internet connectivity validated for \(connectivity.getNetwork())!")
-                        return
-                    } catch {
-                        lastError = error
-                        if attempt < 3 {
-                            self.logger.logI("LifecycleManager", "IP fetch attempt \(attempt) failed, retrying...")
-                            try await Task.sleep(nanoseconds: 1_000_000_000) // 1 second delay between retries
-                        }
-                    }
-                }
-                throw lastError ?? Errors.notDefined
+                try await ipRepository.getIp(useTunnelTest: true)
+                try Task.checkCancellation()
+                testTask = nil
+                self.logger.logI("LifecycleManager", "Internet connectivity validated for \(connectivity.getNetwork())!")
+            } catch is CancellationError {
+                return
             } catch {
                 testTask = nil
                 self.logger.logE("LifecycleManager", "Connected to VPN but no internet. \(error)")

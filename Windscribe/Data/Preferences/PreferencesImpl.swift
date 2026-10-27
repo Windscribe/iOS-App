@@ -565,6 +565,14 @@ class PreferencesImpl: Preferences {
         return sharedDefault?.string(forKey: SharedKeys.lasUsedNodeIP)
     }
 
+    func saveLastNodeId(_ nodeId: Int32) {
+        sharedDefault?.set(nodeId, forKey: SharedKeys.lastUsedNodeId)
+    }
+
+    func getLastNodeId() -> Int32 {
+        Int32(exactly: sharedDefault?.integer(forKey: SharedKeys.lastUsedNodeId) ?? 0) ?? 0
+    }
+
     func saveIgnorePinIP(status: Bool) {
         sharedDefault?.set(status, forKey: SharedKeys.ignorePinIP)
     }

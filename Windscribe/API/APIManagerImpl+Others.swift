@@ -26,11 +26,9 @@ extension APIManagerImpl {
         }
     }
 
-    func getIp(usePingTest: Bool = false) async throws -> String {
-        if usePingTest {
-            return try await apiUtil.makeApiCall(modalType: String.self) { completion in
-                self.api.pingTest(5000, callback: completion)
-            }
+    func getIp(useTunnelTest: Bool = false) async throws -> String {
+        if useTunnelTest {
+            return try await tunnelTest.run(isBridgeAllowed: !preferences.isCustomConfigSelected())
         } else {
             let myIP = try await apiUtil.makeApiCall(modalType: MyIP.self) { completion in
                 self.api.myIP(completion)

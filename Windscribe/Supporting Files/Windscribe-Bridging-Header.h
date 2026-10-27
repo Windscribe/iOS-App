@@ -14,6 +14,7 @@
 #import "wsnet/WSNetPingManager.h"
 #import "wsnet/WSNetServerAPI.h"
 #import "wsnet/WSNetBridgeAPI.h"
+#import "wsnet/WSNetTunnelTest.h"
 #import "wsnet/WSNetUtils.h"
 #import "wsnet/WSNetEmergencyConnect.h"
 #import "wsnet/WSNetEmergencyConnectEndpoint.h"

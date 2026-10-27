@@ -42,6 +42,8 @@ struct IKEv2VPNConfiguration: VPNConfiguration {
     let auth: Data
     let hostname: String
     let ip: String
+    var nodeId: Int32 = 0
+
     var description: String {
         return "IKEv2: [username: \(username.redacted) ip: \(ip) hostname: \(hostname)]"
     }
@@ -99,6 +101,8 @@ struct OpenVPNConfiguration: VPNConfiguration {
     let password: String?
     let path: String
     let data: Data
+    var nodeId: Int32 = 0
+
     var description: String {
         return "OpenVPN: [proto: \(proto) ip: \(ip) path: \(path)]"
     }
@@ -130,6 +134,8 @@ struct OpenVPNConfiguration: VPNConfiguration {
 
 struct WireguardVPNConfiguration: VPNConfiguration {
     let content: TunnelConfiguration
+    var nodeId: Int32 = 0
+
     var description: String {
         var parts = [String]()
         let iface = content.interface
@@ -171,6 +177,7 @@ struct WireguardVPNConfiguration: VPNConfiguration {
 }
 
 protocol VPNConfiguration: CustomStringConvertible {
+    var nodeId: Int32 { get }
     func buildProtocol(settings: VPNUserSettings, manager: NEVPNManager) throws
 }
 

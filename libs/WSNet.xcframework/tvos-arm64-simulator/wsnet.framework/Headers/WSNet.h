@@ -13,6 +13,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class WSNetHttpNetworkManager;
 @class WSNetServerAPI;
 @class WSNetBridgeAPI;
+@class WSNetTunnelTest;
 @class WSNetEmergencyConnectEndpoint;
 @class WSNetEmergencyConnect;
 @class WSNetPingManager;
@@ -36,6 +37,7 @@ NS_ASSUME_NONNULL_BEGIN
 -(WSNetHttpNetworkManager*)httpNetworkManager;
 -(WSNetBridgeAPI*)bridgeAPI;
 -(WSNetServerAPI*)serverAPI;
+-(WSNetTunnelTest*)tunnelTest;
 -(WSNetApiResourcesManager*)apiResourcersManager;
 -(WSNetEmergencyConnect*)emergencyConnect;
 -(WSNetPingManager*)pingManager;

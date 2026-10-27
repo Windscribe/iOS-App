@@ -38,6 +38,7 @@ extension ConfigurationsManager {
         var nextManager: NEVPNManager?
         var isCancelled = false
         logger.logI("VPNLifecycle", "attempt_id=\(attemptId) stage=attempt.start protocol=\(proto) connection_type=\(connectionType)")
+        let validationTask = ConnectionValidationTask()
         let task = Task { [weak self] in
             guard let self = self else { return }
             do {
@@ -87,11 +88,9 @@ extension ConfigurationsManager {
                 self.logger.logI("VPNLifecycle", "attempt_id=\(attemptId) stage=tunnel.start protocol=\(wrapperProtocol)")
                 self.logger.logI("VPNConfiguration", "Starting VPN connection.")
                 progressPublisher.send(.update("Starting VPN connection."))
-                // Clear bridge API host before the tunnel starts so wsnet's
-                // autonomous reconnect doesn't use a stale cached token for
-                // the previous host. initBridgeApiIfNeeded sets the real host
-                // after the tunnel is up and triggers a fresh token fetch. (#969)
-                self.bridgeAPI.setCurrentHost("")
+                // Drop the previous node's identity until the new tunnel is up.
+                self.bridgeAPI.setConnectedState(false)
+                self.bridgeAPI.setCurrentNodeId(0)
                 if wrapperProtocol == VPNProtocolType.wireGuard.identifier,
                    let providerSession = nextManager.connection as? NETunnelProviderSession {
                     // Launch options are the handoff point for correlating host and Network Extension logs.
@@ -101,6 +100,7 @@ extension ConfigurationsManager {
                 }
 
                 self.delegate?.setActiveManager(with: VPNManagerType(from: wrapperProtocol))
+                preferences.saveLastNodeId(config.nodeId)
 
                 // Connection status and timeout logic
                 progressPublisher.send(.update("Awaiting connection update."))
@@ -133,24 +133,27 @@ extension ConfigurationsManager {
                             return
                         }
                         Task {
-                            do {
-                                try await self.pinIPAndTestConnectivity(proto: proto) {
-                                    return isCancelled
-                                }
-                                if isCancelled {
-                                    progressPublisher.send(.update("Task cancelled"))
-                                }
-                                progressPublisher.send(.update("Connectivity test successful"))
-                                progressPublisher.send(.validated)
-                                self.logger.logI("VPNLifecycle", "attempt_id=\(attemptId) stage=attempt.end result=success")
-                                progressPublisher.send(completion: .finished)
+                            await validationTask.run {
+                                do {
+                                    try await self.pinIPAndTestConnectivity(nodeId: config.nodeId) {
+                                        return isCancelled
+                                    }
+                                    try Task.checkCancellation()
+                                    guard !isCancelled else { throw CancellationError() }
+                                    progressPublisher.send(.update("Connectivity test successful"))
+                                    progressPublisher.send(.validated)
+                                    self.logger.logI("VPNLifecycle", "attempt_id=\(attemptId) stage=attempt.end result=success")
+                                    progressPublisher.send(completion: .finished)
 
-                                self.preferences.increaseConnectionCount()
-                            } catch {
-                                self.logger.logE("VPNLifecycle", "attempt_id=\(attemptId) stage=attempt.end result=failure error_type=\(String(describing: type(of: error)))")
-                                try await self.disableProfile(nextManager)
-                                await self.reloadManagers()
-                                progressPublisher.send(completion: .failure(error))
+                                    self.preferences.increaseConnectionCount()
+                                } catch is CancellationError {
+                                    return
+                                } catch {
+                                    self.logger.logE("VPNLifecycle", "attempt_id=\(attemptId) stage=attempt.end result=failure error_type=\(String(describing: type(of: error)))")
+                                    try? await self.disableProfile(nextManager)
+                                    await self.reloadManagers()
+                                    progressPublisher.send(completion: .failure(error))
+                                }
                             }
                         }
                     } else if elapsedTime >= maxTimeout {
@@ -208,6 +211,7 @@ extension ConfigurationsManager {
                 task.cancel()
                 isCancelled = true
                 Task {
+                    await validationTask.cancel()
                     try await self.disableProfile(self.getNextManager(proto: proto))
                 }
             })
@@ -378,41 +382,42 @@ extension ConfigurationsManager {
         )
     }
 
-    /// Set up bridge API state, test connectivity, then pin IP.
-    /// Connectivity test runs first — its retry loop ensures the tunnel is
-    /// usable before we attempt pinIp, which avoids racing against wsnet's
-    /// cold start after a custom config disconnect (#969).
-    private func pinIPAndTestConnectivity(proto: String, checkIsTaskCancelled: () -> Bool) async throws {
-        // Set up bridge API state for non-custom-config connections
-        initBridgeApiIfNeeded(proto: proto)
-        // Test connectivity — confirms tunnel is usable
-        let connectivitySuccess = await testConnectivity(checkIsTaskCancelled: checkIsTaskCancelled)
-        if !connectivitySuccess {
+    /// Validate the tunnel before pinning, then refresh the displayed IP.
+    private func pinIPAndTestConnectivity(nodeId: Int32, checkIsTaskCancelled: () -> Bool) async throws {
+        try Task.checkCancellation()
+        guard !checkIsTaskCancelled() else { throw CancellationError() }
+        initBridgeApiIfNeeded(nodeId: nodeId)
+        WSNet.instance().setIsConnectedToVpnState(true)
+        // Let the protocol's routes settle; WSNet owns the test's retries and timeout budget.
+        try await Task.sleep(nanoseconds: 500_000_000)
+        do {
+            try await ipRepository.getIp(useTunnelTest: true)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
             throw VPNConfigurationErrors.connectivityTestFailed
         }
-        // Pin IP after tunnel is confirmed working
+        try Task.checkCancellation()
+        guard !checkIsTaskCancelled() else { throw CancellationError() }
         let ipPinningError = await pinIpIfNeeded()
         if ipPinningError != nil {
             showFailedPinIpTrigger.send()
         }
         Task {
-            // it needs to refresh ip after pinning, or it might not show new ip
             try? await ipRepository.getIp()
         }
     }
 
-    /// Initialise bridge API state for server connections so wsnet can
-    /// route through the VPN tunnel.  Skipped for custom configs.
-    private func initBridgeApiIfNeeded(proto: String) {
-        if !preferences.getIgnorePinIP() && !preferences.isCustomConfigSelected() {
-            let currentHost = preferences.getLastNodeIP() ?? ""
-            if proto == "WireGuard" {
-                logger.logI("ConfigurationsManager","Bridge API - WSNEt - set host for wireguard: \(currentHost)")
-                bridgeAPI.setCurrentHost(currentHost)
-            }
+    private func initBridgeApiIfNeeded(nodeId: Int32) {
+        guard !preferences.isCustomConfigSelected() else {
+            bridgeAPI.setCurrentNodeId(0)
+            bridgeAPI.setConnectedState(false)
+            preferences.saveIgnorePinIP(status: false)
+            return
+        }
+        bridgeAPI.setCurrentNodeId(nodeId)
+        if !preferences.getIgnorePinIP() {
             bridgeAPI.setConnectedState(true)
-            self.logger.logI("ConfigurationsManager", "wsnet setIsConnectedToVpnState to true")
-            WSNet.instance().setIsConnectedToVpnState(true)
         } else {
             preferences.saveIgnorePinIP(status: false)
         }
@@ -433,29 +438,6 @@ extension ConfigurationsManager {
             logger.logE("ConfigurationsManager","Failed to pin IP: \(error)")
             return error
         }
-    }
-
-    /// Test connectivity with retries. Returns true if successful, false otherwise.
-    private func testConnectivity(checkIsTaskCancelled: () -> Bool) async -> Bool {
-        WSNet.instance().setIsConnectedToVpnState(true)
-        for attempt in 1 ... maxConnectivityTestAttempts {
-            do {
-                try await ipRepository.getIp(usePingTest: true)
-                logger.logI("ConfigurationsManager", "Connectivity test successful")
-                return true
-            } catch {
-                if checkIsTaskCancelled() {
-                    logger.logE("VPNConfiguration", "Connectivity test cancelled")
-                    return false
-                }
-                if attempt == maxConnectivityTestAttempts {
-                    self.logger.logE("VPNConfiguration", "Connectivity error: \(error)")
-                    return false
-                }
-                try? await Task.sleep(nanoseconds: delayBetweenConnectivityAttempts)
-            }
-        }
-        return false
     }
 
     /// Initiates an asynchronous VPN disconnection process for any active VPN managers.
@@ -583,6 +565,22 @@ struct DisconnectErrorFetchTracker {
 
         didFetchDisconnectError = true
         return true
+    }
+}
+
+private actor ConnectionValidationTask {
+    private var task: Task<Void, Never>?
+    private var isCancelled = false
+
+    func run(_ operation: @escaping () async -> Void) {
+        guard !isCancelled else { return }
+        task = Task { await operation() }
+    }
+
+    func cancel() {
+        isCancelled = true
+        task?.cancel()
+        task = nil
     }
 }
 

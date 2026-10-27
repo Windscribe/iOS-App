@@ -12,6 +12,8 @@ import Combine
 @testable import Windscribe
 
 class MockPreferences: Preferences {
+    var mockLastNodeId: Int32 = 0
+    var mockIsCustomConfigSelected = false
     var mockConnectionCount = 0
     var mockAdvanceParams: String?
     var mockLastReviewDate: Date?
@@ -254,6 +256,14 @@ class MockPreferences: Preferences {
 
     func getBlurStaticIpAddress() -> Bool? {
         return false
+    }
+
+    func saveLastNodeId(_ nodeId: Int32) {
+        mockLastNodeId = nodeId
+    }
+
+    func getLastNodeId() -> Int32 {
+        mockLastNodeId
     }
 
     func saveLastNodeIP(nodeIp: String) {
@@ -610,7 +620,7 @@ class MockPreferences: Preferences {
     }
 
     func isCustomConfigSelected() -> Bool {
-        return false
+        return mockIsCustomConfigSelected
     }
 
     func getConnectionTargetType() -> Windscribe.ConnectionTargetType? {

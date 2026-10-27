@@ -87,10 +87,11 @@ class BridgeApiRepositoryTests: XCTestCase {
         XCTAssertEqual(mockBridgeAPI.lastConnectedState, false, "Should set connected state to false")
     }
 
-    func testVPNConnectedWithWireGuardSetsCurrentHost() async throws {
+    func testVPNConnectedWithWireGuardSetsCurrentNodeId() async throws {
         // Given
         let testHost = "192.168.1.1"
         mockPreferences.mockLastNodeIP = testHost
+        mockPreferences.mockLastNodeId = 1234
         let vpnInfo = VPNConnectionInfo(selectedProtocol: "WireGuard",
                                         selectedPort: "443",
                                         status: .disconnected,
@@ -106,16 +107,17 @@ class BridgeApiRepositoryTests: XCTestCase {
         try await waitUntil(timeout: 5.0) { self.mockBridgeAPI.setConnectedStateCalled }
 
         // Then
-        XCTAssertTrue(mockBridgeAPI.setCurrentHostCalled, "Should call setCurrentHost")
-        XCTAssertEqual(mockBridgeAPI.lastCurrentHost, testHost, "Should set correct host")
+        XCTAssertTrue(mockBridgeAPI.setCurrentNodeIdCalled, "Should call setCurrentNodeId")
+        XCTAssertEqual(mockBridgeAPI.lastCurrentNodeId, 1234, "Should use the selected inventory node ID")
         XCTAssertTrue(mockBridgeAPI.setConnectedStateCalled, "Should call setConnectedState")
         XCTAssertEqual(mockBridgeAPI.lastConnectedState, true, "Should set connected state to true")
     }
 
-    func testVPNConnectedWithNonWireGuardSetsEmptyHost() async throws {
+    func testVPNConnectedWithNonWireGuardSetsCurrentNodeId() async throws {
         // Given
         let testHost = "192.168.1.1"
         mockPreferences.mockLastNodeIP = testHost
+        mockPreferences.mockLastNodeId = 1234
         let vpnInfo = VPNConnectionInfo(selectedProtocol: "OpenVPN",
                                         selectedPort: "443",
                                         status: .disconnected,
@@ -128,11 +130,28 @@ class BridgeApiRepositoryTests: XCTestCase {
         mockVPNStateRepository.simulateStatusChange(.connected)
 
         // Wait for the async observation to propagate
-        try await waitUntil(timeout: 5.0) { self.mockBridgeAPI.setCurrentHostCalled }
+        try await waitUntil(timeout: 5.0) { self.mockBridgeAPI.setCurrentNodeIdCalled }
 
         // Then
-        XCTAssertTrue(mockBridgeAPI.setCurrentHostCalled, "Should call setCurrentHost")
-        XCTAssertEqual(mockBridgeAPI.lastCurrentHost, "", "Should set empty host for non-WireGuard")
+        XCTAssertTrue(mockBridgeAPI.setCurrentNodeIdCalled, "Should call setCurrentNodeId")
+        XCTAssertEqual(mockBridgeAPI.lastCurrentNodeId, 1234, "Non-WireGuard connections also use node identity")
+    }
+
+    func testRestoredCustomConfigDoesNotUsePreviousNodeOrEnableBridge() async throws {
+        mockPreferences.mockLastNodeId = 1234
+        mockPreferences.mockIsCustomConfigSelected = true
+        mockVPNStateRepository.simulateStatusChange(.connected)
+
+        XCTAssertEqual(mockBridgeAPI.lastCurrentNodeId, 0)
+        XCTAssertEqual(mockBridgeAPI.lastConnectedState, false)
+    }
+
+    func testRestoredConnectionWithoutSavedNodeUsesUncachedIdentity() async throws {
+        mockPreferences.mockLastNodeIP = "legacy-node.example"
+        mockVPNStateRepository.simulateStatusChange(.connected)
+
+        XCTAssertEqual(mockBridgeAPI.lastCurrentNodeId, 0)
+        XCTAssertEqual(mockBridgeAPI.lastConnectedState, true)
     }
 
     func testVPNDisconnectAfterConnectionResetsState() async throws {

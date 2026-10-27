@@ -1644,6 +1644,11 @@
 		BA5BB423A4E20EBC4E8DE050 /* JSONLogExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 686EC0E743C36AA044477158 /* JSONLogExporter.swift */; };
 		660C4085E764F722D0565C54 /* JSONLogExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 686EC0E743C36AA044477158 /* JSONLogExporter.swift */; };
 		8C493C348AD7E1003E9932DC /* JSONLogExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 686EC0E743C36AA044477158 /* JSONLogExporter.swift */; };
+		3CA2AF94ADC4461CA4C100BE /* WSNetTunnelTestRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C042FADA09E44259B59E1262 /* WSNetTunnelTestRunner.swift */; };
+		EE132D1E83264EF8BE8DFA63 /* WSNetTunnelTestRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C042FADA09E44259B59E1262 /* WSNetTunnelTestRunner.swift */; };
+		654A373CBF2440319F95895C /* WSNetTunnelTestRunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09F72EF589044F43B2AB2BB1 /* WSNetTunnelTestRunnerTests.swift */; };
+		306A8980D06D4091A97FBBC6 /* MyIP.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5592B7D2B38838500F2F110 /* MyIP.swift */; };
+		015D3AC6A5B441359DEC6A86 /* MyIP.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5592B7D2B38838500F2F110 /* MyIP.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -2833,6 +2838,8 @@
 		22BB38C2260A9A4C3B79D7CA /* FileLogSegmentStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileLogSegmentStore.swift; sourceTree = "<group>"; };
 		FA54F0B92E0D7AC4FD673B3C /* SegmentedLogWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SegmentedLogWriter.swift; sourceTree = "<group>"; };
 		686EC0E743C36AA044477158 /* JSONLogExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JSONLogExporter.swift; sourceTree = "<group>"; };
+		C042FADA09E44259B59E1262 /* WSNetTunnelTestRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WSNetTunnelTestRunner.swift; sourceTree = "<group>"; };
+		09F72EF589044F43B2AB2BB1 /* WSNetTunnelTestRunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WSNetTunnelTestRunnerTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -4605,6 +4612,7 @@
 			isa = PBXGroup;
 			children = (
 				F458FA3F2EAAC2C300EAAE8E /* WindscribeUnitTests.xctestplan */,
+				09F72EF589044F43B2AB2BB1 /* WSNetTunnelTestRunnerTests.swift */,
 				F4433D142E8316DB0012EA34 /* Data */,
 				F40419432D8232190005EF97 /* Managers */,
 				F437917D2E95A1E500ED6141 /* Repository */,
@@ -5231,6 +5239,7 @@
 				1E0492D42F47798B0016B11F /* WSNet Protocol */,
 				C5D983BA2B34A1D90069FF3A /* APIManager.swift */,
 				C5D983B82B34A1C40069FF3A /* APIManagerImpl.swift */,
+				C042FADA09E44259B59E1262 /* WSNetTunnelTestRunner.swift */,
 				C5A930C62B4203F70001CFA0 /* APIManagerImpl+Session.swift */,
 				C5A930C82B42165F0001CFA0 /* APIManagerImpl+Account.swift */,
 				C55AF0A72B41DDE10011EF56 /* APIManagerImpl+VPN.swift */,
@@ -7930,6 +7939,7 @@
 				59FC73DE2C514BD900021CD1 /* AppNetwork.swift in Sources */,
 				1E3F77642DB13CD1008308A8 /* ExportedLocations+Init.swift in Sources */,
 				59FC73E32C51504B00021CD1 /* APIManagerImpl.swift in Sources */,
+				EE132D1E83264EF8BE8DFA63 /* WSNetTunnelTestRunner.swift in Sources */,
 				1E0D9D7D2C612D32008AFF2D /* PreferencesAccountView.swift in Sources */,
 				C5007D552CAF9EB10035AE21 /* PreferencePrivacyView.swift in Sources */,
 				92B7B56D2F8D5956006B69DF /* CheckUpdateRepositoryImpl.swift in Sources */,
@@ -8293,6 +8303,7 @@
 				1E255F2B2E3A71A10078A565 /* ShakeForDataResultsView.swift in Sources */,
 				F485CBCC2D5146E30063EA3A /* PlanUpgradeLogoView.swift in Sources */,
 				C5D983B92B34A1C40069FF3A /* APIManagerImpl.swift in Sources */,
+				3CA2AF94ADC4461CA4C100BE /* WSNetTunnelTestRunner.swift in Sources */,
 				F485CBC12D4D672D0063EA3A /* UIWindow+Extension.swift in Sources */,
 				1E0492F92F51CDC40016B11F /* APIManager+Locations.swift in Sources */,
 				C5A930F92B45A57B0001CFA0 /* FileLoggerImpl.swift in Sources */,
@@ -8852,6 +8863,7 @@
 				92B7B5CA2F92E38B006B69DF /* SuggestedPortsRecordTests.swift in Sources */,
 				F4B4C1E92EA022320024D824 /* MockPushNotificationManager.swift in Sources */,
 				9223E22D2FC4AD33007252B6 /* DeviceAttestingTests.swift in Sources */,
+				654A373CBF2440319F95895C /* WSNetTunnelTestRunnerTests.swift in Sources */,
 				F4433D132E8316CF0012EA34 /* KeychainManagerTests.swift in Sources */,
 				1E0492B02F462A030016B11F /* MockWireguardIPManager.swift in Sources */,
 				F4B4C1ED2EA023AE0024D824 /* NotificationRepositoryTests.swift in Sources */,
@@ -8976,6 +8988,7 @@
 				1E60E01C2CAD667200623CD5 /* ContainerResolvertype.swift in Sources */,
 				C5DD96042CA723E700FFABBC /* KeyChainDatabaseImpl.swift in Sources */,
 				1E60DFEB2CA471B800623CD5 /* ShowLocationIntentHandler.swift in Sources */,
+				306A8980D06D4091A97FBBC6 /* MyIP.swift in Sources */,
 				C56FCBE32B2B8DB1008DE7D4 /* PreferencesImpl.swift in Sources */,
 				F4F6224B2E0B22ED00830935 /* UIConstants+ErrorTexts.swift in Sources */,
 				5993396E2B4CD28300EC615D /* DefaultValues.swift in Sources */,
@@ -9175,6 +9188,7 @@
 				C5035A172CBE2BE900A46B6D /* String+Extension.swift in Sources */,
 				AF038CC825640754008F34A6 /* UIConstants+Text.swift in Sources */,
 				C5035A132CBE272B00A46B6D /* ShowLocation.swift in Sources */,
+				015D3AC6A5B441359DEC6A86 /* MyIP.swift in Sources */,
 				C5035A162CBE2BD000A46B6D /* APIUtil.swift in Sources */,
 				C56FCBE42B2B8DB2008DE7D4 /* PreferencesImpl.swift in Sources */,
 				C59FF1A92CBB8E700072EF70 /* APIParameters.swift in Sources */,

@@ -124,7 +124,7 @@ class IPRepositoryTests: XCTestCase {
             }
             .store(in: &cancellables)
 
-        try await repository.getIp(usePingTest: false)
+        try await repository.getIp(useTunnelTest: false)
 
         await fulfillment(of: [expectation], timeout: 1.0)
         XCTAssertEqual(repository.currentIp.value, "192.168.1.100")
@@ -145,7 +145,7 @@ class IPRepositoryTests: XCTestCase {
             }
             .store(in: &cancellables)
 
-        try await repository.getIp(usePingTest: false)
+        try await repository.getIp(useTunnelTest: false)
 
         XCTAssertEqual(repository.currentIp.value, "192.168.1.100")
         XCTAssertEqual(mockPreferences.mockCurrentIpAddress, "192.168.1.100")
@@ -170,7 +170,7 @@ class IPRepositoryTests: XCTestCase {
             }
             .store(in: &cancellables)
 
-        try await repository.getIp(usePingTest: false)
+        try await repository.getIp(useTunnelTest: false)
 
         await fulfillment(of: [expectation], timeout: 1.0)
         XCTAssertEqual(receivedIP, "192.168.1.100")
@@ -187,7 +187,7 @@ class IPRepositoryTests: XCTestCase {
         let initialState = repository.ipState.value
 
         do {
-            try await repository.getIp(usePingTest: false)
+            try await repository.getIp(useTunnelTest: false)
             XCTFail("Should throw error")
         } catch {
             XCTAssertEqual(error as? Errors, Errors.notDefined)
@@ -208,7 +208,7 @@ class IPRepositoryTests: XCTestCase {
         mockAPIManager.customError = Errors.notDefined
 
         do {
-            try await repository.getIp(usePingTest: false)
+            try await repository.getIp(useTunnelTest: false)
             XCTFail("Should throw error")
         } catch {
             XCTAssertEqual(error as? Errors, Errors.notDefined)
@@ -305,7 +305,7 @@ class IPRepositoryTests: XCTestCase {
         XCTAssertEqual(repository.ipState.value, .unavailable)
 
         // When
-        try await repository.getIp(usePingTest: false)
+        try await repository.getIp(useTunnelTest: false)
 
         // Then
         // Wait for main actor to process state update
@@ -332,7 +332,7 @@ class IPRepositoryTests: XCTestCase {
             }
             .store(in: &cancellables)
 
-        try await repository.getIp(usePingTest: false)
+        try await repository.getIp(useTunnelTest: false)
 
         await fulfillment(of: [expectation], timeout: 1.0)
         XCTAssertTrue(states.contains { if case .unavailable = $0 { return true } else { return false } })
@@ -346,9 +346,9 @@ class IPRepositoryTests: XCTestCase {
         mockPreferences.mockCurrentIpAddress = nil
         repository = mockContainer.resolve(IPRepository.self)!
 
-        try await repository.getIp(usePingTest: false)
+        try await repository.getIp(useTunnelTest: false)
         let firstIP = repository.currentIp.value
-        try await repository.getIp(usePingTest: false)
+        try await repository.getIp(useTunnelTest: false)
         let secondIP = repository.currentIp.value
 
         XCTAssertEqual(firstIP, "192.168.1.100")
@@ -381,37 +381,37 @@ class IPRepositoryTests: XCTestCase {
         XCTAssertEqual(finalState, .unavailable)
     }
 
-    // MARK: usePingTest Parameter Tests
+    // MARK: useTunnelTest Parameter Tests
 
     func testGetIPUsesMyIPEndpointByDefault() async throws {
         mockPreferences.mockCurrentIpAddress = nil
         repository = mockContainer.resolve(IPRepository.self)!
         mockAPIManager.shouldThrowError = false
 
-        try await repository.getIp(usePingTest: false)
+        try await repository.getIp(useTunnelTest: false)
 
         XCTAssertTrue(mockAPIManager.getIpCalled, "getIp should be called")
-        XCTAssertEqual(mockAPIManager.getIpUsedPingTest, false, "Should use /myip endpoint by default")
+        XCTAssertEqual(mockAPIManager.getIpUsedTunnelTest, false, "Should use /myip endpoint by default")
     }
 
-    func testGetIPUsesPingTestEndpointWhenRequested() async throws {
+    func testGetIPUsesTunnelTestEndpointWhenRequested() async throws {
         mockPreferences.mockCurrentIpAddress = nil
         repository = mockContainer.resolve(IPRepository.self)!
         mockAPIManager.shouldThrowError = false
 
-        try await repository.getIp(usePingTest: true)
+        try await repository.getIp(useTunnelTest: true)
 
         XCTAssertTrue(mockAPIManager.getIpCalled, "getIp should be called")
-        XCTAssertEqual(mockAPIManager.getIpUsedPingTest, true, "Should use pingTest endpoint when requested")
+        XCTAssertEqual(mockAPIManager.getIpUsedTunnelTest, true, "Should use tunnel test when requested")
     }
 
-    func testGetIPWithPingTestDoesNotStoresResultInPreferences() async throws {
+    func testGetIPWithTunnelTestDoesNotStoresResultInPreferences() async throws {
         mockPreferences.mockCurrentIpAddress = nil
         repository = mockContainer.resolve(IPRepository.self)!
         mockAPIManager.shouldThrowError = false
         mockAPIManager.mockIpAddress = "10.20.30.40"
 
-        try await repository.getIp(usePingTest: true)
+        try await repository.getIp(useTunnelTest: true)
 
         XCTAssertNil(repository.currentIp.value)
         XCTAssertNil(mockPreferences.mockCurrentIpAddress)

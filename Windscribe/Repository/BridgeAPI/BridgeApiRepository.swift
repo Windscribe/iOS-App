@@ -72,14 +72,9 @@ class BridgeApiRepositoryImpl: BridgeApiRepository {
                 }
                 if isConnected {
                     initialListenning = false
-                    let currentHost = preferences.getLastNodeIP() ?? ""
-                    let currentProtocol = vpnStateRepository.vpnInfo.value?.selectedProtocol ?? ""
-                    if currentProtocol == "WireGuard" {
-                        self.bridgeAPI.setCurrentHost(currentHost)
-                    } else {
-                        self.bridgeAPI.setCurrentHost("")
-                    }
-                    self.bridgeAPI.setConnectedState(true)
+                    let isCustomConfig = preferences.isCustomConfigSelected()
+                    self.bridgeAPI.setCurrentNodeId(isCustomConfig ? 0 : preferences.getLastNodeId())
+                    self.bridgeAPI.setConnectedState(!isCustomConfig)
                     Task {
                         // we need to wait on the first time, other wise we might might the tokens for bridge api
                         try? await Task.sleep(nanoseconds: 200_000_000)
