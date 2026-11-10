@@ -102,7 +102,8 @@ final class ConnectionViewModelFailoverCountdownTests: XCTestCase {
             privacyStateManager: PrivacyStateManager(logger: logger),
             sessionManager: MockSessionManager(),
             userSessionRepository: MockUserSessionRepository(),
-            locationListRepository: MockLocationListRepository()
+            locationListRepository: MockLocationListRepository(),
+            hydraProtocolChecking: MockHydraProtocolChecking()
         )
     }
 }

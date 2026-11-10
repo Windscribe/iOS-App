@@ -105,3 +105,30 @@ extension ConfigurationsManager {
         }
     }
 }
+
+/// Whether a protocol the user picks may be used for the location they are connecting to.
+protocol HydraProtocolChecking {
+    /// The refusal for `proto` on the current connection target, or nil when it may be used.
+    func hydraRefusal(forProtocol proto: String) -> VPNConfigurationErrors?
+    /// How a connect to `locationID` with `proto` must go.
+    func hydraConnectDecision(locationID: String, proto: String, port: String) -> HydraConnectDecision
+    /// The hydra entry, `ip:port`, that `locationID` connects through, or nil when it isn't fronted.
+    func hydraEntry(forLocationID locationID: String) -> String?
+}
+
+extension ConfigurationsManager: HydraProtocolChecking {
+    /// A fronted location only works with WireGuard, so an explicit pick of another protocol is refused rather than
+    /// turned into WireGuard: the user would otherwise connect with a protocol they didn't choose, without being told.
+    func hydraRefusal(forProtocol proto: String) -> VPNConfigurationErrors? {
+        guard proto != VPNProtocolType.wireGuard.identifier,
+              let fronting = hydraFronting(locationID: locationsManager.getLastConnectionTarget()) else {
+            return nil
+        }
+        logger.logE("ConfigurationsManager", "Hydra front for \(fronting.front.datacenter) needs WireGuard; not switching to \(proto)")
+        return .hydraNeedsWireGuard(location: fronting.locationName)
+    }
+
+    func hydraEntry(forLocationID locationID: String) -> String? {
+        hydraFronting(locationID: locationID)?.front.entryEndpoint
+    }
+}

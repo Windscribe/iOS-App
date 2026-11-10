@@ -70,7 +70,7 @@ enum ConnectionsEntryType: MenuEntryHeaderType, Hashable {
         case .connectedDns: nil
         case .allowLan: nil
         case .ipStack: nil
-        case .hydraProfile: TextsAsset.Connection.hydraProfileDescription
+        case .hydraProfile: nil
         }
     }
     var action: MenuEntryActionType? {
@@ -119,9 +119,9 @@ enum ConnectionsEntryType: MenuEntryHeaderType, Hashable {
             return [.ipStackInfo, .egressMenu(currentOption: selectedEgress, options: egressOptions)]
         case let .hydraProfile(name, locations):
             guard let name else {
-                return [.hydraProfileImport]
+                return [.hydraProfileInfo, .hydraProfileImport]
             }
-            var rows: [ConnectionSecondaryType] = [.hydraProfileName(name: name)]
+            var rows: [ConnectionSecondaryType] = [.hydraProfileInfo, .hydraProfileName(name: name)]
             if let locations {
                 rows += locations.names.enumerated().map { ConnectionSecondaryType.hydraProfileLocation(index: $0.offset, name: $0.element) }
                 if let more = locations.more {
@@ -155,6 +155,7 @@ enum ConnectionSecondaryEntryIDs: Int {
          hydraProfileRemove,
          hydraProfileMoreLocations,
          hydraProfileHint,
+         hydraProfileInfo,
          // One id per location line from here on.
          hydraProfileLocation = 1000
 
@@ -177,7 +178,8 @@ enum ConnectionSecondaryType: MenuEntryItemType, Hashable {
          hydraProfileLocation(index: Int, name: String),
          hydraProfileRemove,
          hydraProfileMoreLocations(text: String),
-         hydraProfileHint(text: String)
+         hydraProfileHint(text: String),
+         hydraProfileInfo
 
     var id: Int {
         switch self {
@@ -213,6 +215,8 @@ enum ConnectionSecondaryType: MenuEntryItemType, Hashable {
             ConnectionSecondaryEntryIDs.hydraProfileMoreLocations.id
         case .hydraProfileHint:
             ConnectionSecondaryEntryIDs.hydraProfileHint.id
+        case .hydraProfileInfo:
+            ConnectionSecondaryEntryIDs.hydraProfileInfo.id
         }
     }
     var title: String {
@@ -268,6 +272,8 @@ enum ConnectionSecondaryType: MenuEntryItemType, Hashable {
                 .text(value: name, style: .prominent, parentId: id)
         case let .hydraProfileMoreLocations(text), let .hydraProfileHint(text):
                 .text(value: text, style: .secondary, parentId: id)
+        case .hydraProfileInfo:
+                .infoLink(message: TextsAsset.Connection.hydraProfileDescription, parentId: id)
         }
     }
 }

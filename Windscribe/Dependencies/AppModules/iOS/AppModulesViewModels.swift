@@ -293,7 +293,8 @@ class ViewModels: Assembly {
                 vpnManager: r.resolve(VPNManager.self)!,
                 wifiNetworkRepository: r.resolve(WifiNetworkRepository.self)!,
                 logger: r.resolve(FileLogger.self)!,
-                wifiManager: r.resolve(WifiManager.self)!
+                wifiManager: r.resolve(WifiManager.self)!,
+                hydraProtocolChecking: r.resolve(ConfigurationsManager.self)!
             )
         }.inObjectScope(.transient)
 
@@ -392,7 +393,8 @@ class ViewModels: Assembly {
                                 privacyStateManager: r.resolve(PrivacyStateManaging.self)!,
                                 sessionManager: r.resolve(SessionManager.self)!,
                                 userSessionRepository: r.resolve(UserSessionRepository.self)!,
-                                locationListRepository: r.resolve(LocationListRepository.self)!)
+                                locationListRepository: r.resolve(LocationListRepository.self)!,
+                                hydraProtocolChecking: r.resolve(ConfigurationsManager.self)!)
         }.inObjectScope(.transient)
         container.register(ListSelectionViewModelType.self) { r in
             ListSelectionViewModel(

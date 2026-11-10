@@ -310,6 +310,9 @@ final class ConnectionScreenViewModel {
             if case let .button(parentId) = action, parentId == ConnectionSecondaryEntryIDs.hydraProfileRemove.id {
                 removeHydraProfile()
             }
+            if case .infoLink = action {
+                openLink(.hydra)
+            }
         }
     }
 

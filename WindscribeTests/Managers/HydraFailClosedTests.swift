@@ -252,6 +252,27 @@ final class HydraFailClosedTests: XCTestCase {
                        .connectionTimeout)
     }
 
+    // MARK: - Fronted location: a protocol the user picks
+
+    func testAPickedProtocolOtherThanWireGuardIsRefusedEvenInAutoMode() {
+        let fixture = Fixture(connectionMode: Fields.Values.auto)
+        fixture.locationsManager.lastSavedLocationId = "101"
+
+        for proto in [VPNProtocolType.iKEv2, .udp, .tcp, .stealth, .wsTunnel] {
+            XCTAssertEqual(fixture.sut.hydraRefusal(forProtocol: proto.identifier),
+                           .hydraNeedsWireGuard(location: "Toronto The 6"), proto.identifier)
+        }
+        XCTAssertNil(fixture.sut.hydraRefusal(forProtocol: VPNProtocolType.wireGuard.identifier))
+    }
+
+    func testAPickedProtocolIsAllowedWhenTheLocationIsNotFronted() {
+        for fixture in [Fixture(profile: nil), Fixture(frontedDatacenterId: 202)] {
+            fixture.locationsManager.lastSavedLocationId = "101"
+
+            XCTAssertNil(fixture.sut.hydraRefusal(forProtocol: VPNProtocolType.iKEv2.identifier))
+        }
+    }
+
     // MARK: - Errors shown to the user
 
     func testTheLoggedHydraErrorHidesTheEntryWhileTheAlertNamesIt() {
@@ -322,7 +343,8 @@ final class HydraFailClosedTests: XCTestCase {
             privacyStateManager: PrivacyStateManager(logger: logger),
             sessionManager: MockSessionManager(),
             userSessionRepository: MockUserSessionRepository(),
-            locationListRepository: MockLocationListRepository()
+            locationListRepository: MockLocationListRepository(),
+            hydraProtocolChecking: MockHydraProtocolChecking()
         )
     }
 

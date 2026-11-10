@@ -13,14 +13,26 @@ import XCTest
 @MainActor
 final class ConnectionScreenHydraTests: XCTestCase {
 
+    func testLearnMoreOpensTheHydraFeaturePage() {
+        let fixture = Fixture()
+
+        fixture.viewModel.entrySelected(fixture.hydraEntry!, action: .infoLink(parentId: ConnectionSecondaryEntryIDs.hydraProfileInfo.id))
+
+        XCTAssertEqual(fixture.viewModel.safariURL?.absoluteString, "https://windscribe.com/features/hydra")
+        XCTAssertTrue(fixture.viewModel.showingSafari)
+    }
+
     func testOffersImportWithoutAProfile() {
         let fixture = Fixture()
 
         XCTAssertEqual(fixture.hydraEntry, .hydraProfile(name: nil, locations: nil))
-        XCTAssertEqual(fixture.hydraEntry?.message, TextsAsset.Connection.hydraProfileDescription)
+        XCTAssertNil(fixture.hydraEntry?.message)
         let rows = fixture.hydraEntry?.makeSecondaryEntries() ?? []
-        XCTAssertEqual(rows, [.hydraProfileImport])
+        XCTAssertEqual(rows, [.hydraProfileInfo, .hydraProfileImport])
         XCTAssertEqual(rows.first?.action,
+                       .infoLink(message: TextsAsset.Connection.hydraProfileDescription,
+                                 parentId: ConnectionSecondaryEntryIDs.hydraProfileInfo.id))
+        XCTAssertEqual(rows.last?.action,
                        .buttonFile(title: TextsAsset.Connection.hydraProfileImport, fileTypes: [.json],
                                    parentId: ConnectionSecondaryEntryIDs.hydraProfileImport.id))
     }
@@ -35,13 +47,14 @@ final class ConnectionScreenHydraTests: XCTestCase {
         )))
         let rows = fixture.hydraEntry?.makeSecondaryEntries() ?? []
         XCTAssertEqual(rows.map(\.id), [
+            ConnectionSecondaryEntryIDs.hydraProfileInfo.id,
             ConnectionSecondaryEntryIDs.hydraProfileName.id,
             ConnectionSecondaryEntryIDs.hydraProfileLocation.id,
             ConnectionSecondaryEntryIDs.hydraProfileLocation.id + 1,
             ConnectionSecondaryEntryIDs.hydraProfileHint.id,
             ConnectionSecondaryEntryIDs.hydraProfileRemove.id
         ])
-        XCTAssertEqual(rows.first?.title, "my-server")
+        XCTAssertEqual(rows[1].title, "my-server")
         XCTAssertEqual(rows.last?.title, TextsAsset.remove)
     }
 
@@ -62,7 +75,7 @@ final class ConnectionScreenHydraTests: XCTestCase {
                   parentId: ConnectionSecondaryEntryIDs.hydraProfileHint.id)
         ])
         // The location lines, the count and the hint sit together under one separator.
-        XCTAssertEqual(fixture.hydraEntry?.secondaryEntries.map(\.hasSeparator), [true, true, false, false, false, false, true])
+        XCTAssertEqual(fixture.hydraEntry?.secondaryEntries.map(\.hasSeparator), [false, true, true, false, false, false, false, true])
     }
 
     func testAllLocationsProfileShowsAllLocationsAndNoHint() {
@@ -74,11 +87,12 @@ final class ConnectionScreenHydraTests: XCTestCase {
         )))
         let rows = fixture.hydraEntry?.makeSecondaryEntries() ?? []
         XCTAssertEqual(rows.map(\.id), [
+            ConnectionSecondaryEntryIDs.hydraProfileInfo.id,
             ConnectionSecondaryEntryIDs.hydraProfileName.id,
             ConnectionSecondaryEntryIDs.hydraProfileLocation.id,
             ConnectionSecondaryEntryIDs.hydraProfileRemove.id
         ])
-        XCTAssertEqual(rows[1].action, .text(value: "All locations", style: .prominent,
+        XCTAssertEqual(rows[2].action, .text(value: "All locations", style: .prominent,
                                              parentId: ConnectionSecondaryEntryIDs.hydraProfileLocation.id))
     }
 
@@ -208,6 +222,7 @@ final class ConnectionScreenHydraTests: XCTestCase {
         XCTAssertEqual(fixture.hydraEntry, .hydraProfile(name: TextsAsset.Connection.hydraProfile, locations: HydraLocationSummary(
             names: [], more: nil, hint: TextsAsset.Connection.hydraProfileNotInUse)))
         XCTAssertEqual(fixture.hydraEntry?.makeSecondaryEntries().map(\.id), [
+            ConnectionSecondaryEntryIDs.hydraProfileInfo.id,
             ConnectionSecondaryEntryIDs.hydraProfileName.id,
             ConnectionSecondaryEntryIDs.hydraProfileHint.id,
             ConnectionSecondaryEntryIDs.hydraProfileRemove.id

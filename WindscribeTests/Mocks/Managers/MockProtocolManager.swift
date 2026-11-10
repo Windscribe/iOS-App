@@ -71,6 +71,13 @@ class MockProtocolManager: ProtocolManagerType {
     func getNextProtocol() async -> ProtocolPort { return ProtocolPort(protocolName: "IKEv2", portName: "500") }
     func getProtocol() -> ProtocolPort { return ProtocolPort(protocolName: "IKEv2", portName: "500") }
     func onProtocolFail() async {}
+
+    var usedProtocolNames: [String] = []
+
+    func useProtocol(named protocolName: String) {
+        usedProtocolNames.append(protocolName)
+    }
+
     func onUserSelectProtocol(proto: ProtocolPort, connectionType: ConnectionType) {}
     func resetGoodProtocol() {}
     func onConnectStateChange(state: NEVPNStatus) {}

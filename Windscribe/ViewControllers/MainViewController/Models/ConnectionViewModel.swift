@@ -140,6 +140,7 @@ class ConnectionViewModel: ConnectionViewModelType {
     let sessionManager: SessionManager
     let userSessionRepository: UserSessionRepository
     let locationListRepository: LocationListRepository
+    private let hydraProtocolChecking: HydraProtocolChecking
 
     private var connectionTaskPublisher: AnyCancellable?
     private var gettingIpAddress = false
@@ -165,7 +166,8 @@ class ConnectionViewModel: ConnectionViewModelType {
          privacyStateManager: PrivacyStateManaging,
          sessionManager: SessionManager,
          userSessionRepository: UserSessionRepository,
-         locationListRepository: LocationListRepository) {
+         locationListRepository: LocationListRepository,
+         hydraProtocolChecking: HydraProtocolChecking) {
         self.logger = logger
         self.apiManager = apiManager
         self.vpnManager = vpnManager
@@ -183,6 +185,7 @@ class ConnectionViewModel: ConnectionViewModelType {
         self.sessionManager = sessionManager
         self.userSessionRepository = userSessionRepository
         self.locationListRepository = locationListRepository
+        self.hydraProtocolChecking = hydraProtocolChecking
 
         appReviewManager = AppReviewManager(preferences: preferences, logger: logger)
 
@@ -452,11 +455,20 @@ extension ConnectionViewModel {
                 playSound(for: .disconnected)
             }
 
-            let nextProtocol = protocolManager.getProtocol()
+            var nextProtocol = protocolManager.getProtocol()
             if connectionType == .user {
                 protocolManager.stopFailoverCountdown()
             }
             let locationID = locationsManager.getLastConnectionTarget()
+            // A hydra-fronted location connects with WireGuard only. When the app picked another protocol, connect with
+            // WireGuard and make it the current protocol, so the header and the preferred-protocol prompt show it.
+            if nextProtocol.protocolName != VPNProtocolType.wireGuard.identifier,
+               case let .wireGuard(port) = hydraProtocolChecking.hydraConnectDecision(locationID: locationID,
+                                                                                    proto: nextProtocol.protocolName,
+                                                                                    port: nextProtocol.portName) {
+                nextProtocol = ProtocolPort(VPNProtocolType.wireGuard.identifier, port)
+                protocolManager.useProtocol(named: nextProtocol.protocolName)
+            }
             currentConnectionType = connectionType
             connectionTaskPublisher?.cancel()
 
@@ -474,12 +486,12 @@ extension ConnectionViewModel {
                         if let error = error as? VPNConfigurationErrors {
                             self.logger.logE("ConnectionViewModel", "Enable connection had a VPNConfigurationErrors: \(error.description)")
                             if !self.handleErrors(error: error, fromEnable: true) {
-                                self.checkAutoModeFail()
+                                self.failOverUnlessHydra(locationID: locationID)
                             }
                         } else {
                             self.logger.logE("ConnectionViewModel", "Enable Connection with unknown error: \(error.localizedDescription)")
                             if let error = error as? Errors, error != Errors.handled {
-                                self.checkAutoModeFail()
+                                self.failOverUnlessHydra(locationID: locationID)
                             }
                         }
                     }
@@ -680,6 +692,17 @@ extension ConnectionViewModel {
                                           message: String(format: TextsAsset.Connection.hydraNeedsWireGuardMessage, location)))
         }
         return true
+    }
+
+    /// A hydra-fronted location has no other protocol to fail over to (each would be WireGuard through the same entry),
+    /// so a failed connect ends at the hydra alert instead.
+    private func failOverUnlessHydra(locationID: String) {
+        guard let entry = hydraProtocolChecking.hydraEntry(forLocationID: locationID) else {
+            checkAutoModeFail()
+            return
+        }
+        logger.logE("ConnectionViewModel", "Connect through hydra failed; not failing over to another protocol.")
+        _ = handleErrors(error: .hydraUnreachable(entry: entry))
     }
 
     func checkAutoModeFail() {

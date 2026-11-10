@@ -166,6 +166,12 @@ class MockProtocolManagerType: ProtocolManagerType {
         }
     }
 
+    var usedProtocolNames: [String] = []
+
+    func useProtocol(named protocolName: String) {
+        usedProtocolNames.append(protocolName)
+    }
+
     func onUserSelectProtocol(proto: Windscribe.ProtocolPort, connectionType: Windscribe.ConnectionType) {
         onUserSelectProtocolCallCount += 1
         lastUserSelectedProtocol = proto

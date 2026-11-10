@@ -23,6 +23,7 @@
 		1E006BC12C6B7AC300EE6389 /* PopupTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E006BC02C6B7AC300EE6389 /* PopupTypes.swift */; };
 		1E022C482E93FDD800AF8AA7 /* TestLocalDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E022C472E93FDD600AF8AA7 /* TestLocalDatabase.swift */; };
 		1E0492932F3F52120016B11F /* MockProtocolManagerType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0492922F3F52120016B11F /* MockProtocolManagerType.swift */; };
+		C0DE12520000000000000004 /* MockHydraProtocolChecking.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE12520000000000000003 /* MockHydraProtocolChecking.swift */; };
 		1E0492952F3F53C70016B11F /* MockCustomConfigRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0492942F3F53C70016B11F /* MockCustomConfigRepository.swift */; };
 		1E04929A2F3F5C910016B11F /* MockWSNetEmergencyConnect.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E0492982F3F59420016B11F /* MockWSNetEmergencyConnect.swift */; };
 		1E04929D2F3F5CC80016B11F /* WSNetEmergencyConnectType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E04929C2F3F5CC20016B11F /* WSNetEmergencyConnectType.swift */; };
@@ -931,6 +932,7 @@
 		B1983A010000000C /* WindowSetupServiceType.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1983A010000000B /* WindowSetupServiceType.swift */; };
 		B1983A010000000D /* AppModulesManagers.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1983A010000000E /* AppModulesManagers.swift */; };
 		C0DE10940000000000000002 /* AntiCensorshipScreenViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE10940000000000000001 /* AntiCensorshipScreenViewModelTests.swift */; };
+		C0DE12520000000000000002 /* ProtocolSwitchHydraTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE12520000000000000001 /* ProtocolSwitchHydraTests.swift */; };
 		DDE032B150D201BBA9D4D9BA /* ConnectionScreenHydraTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D43419135E255160E4903D4 /* ConnectionScreenHydraTests.swift */; };
 		C0DE11840000000000000002 /* PreferencesLogoutStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE11840000000000000001 /* PreferencesLogoutStateTests.swift */; };
 		C0DE5CR1BE2F4A01AABB1234 /* MockSessionKeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE5CR1BE2F4A00AABB1234 /* MockSessionKeychainStore.swift */; };
@@ -1410,6 +1412,7 @@
 		F45E4F9D2F105BB200C9F0DB /* MockLocationsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F45E4F9C2F105BB200C9F0DB /* MockLocationsManager.swift */; };
 		F45E4FA22F105C8900C9F0DB /* FavouriteListViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F45E4FA02F105C8900C9F0DB /* FavouriteListViewModelTests.swift */; };
 		4D2DFFC09F3FE4ABC40DD5CA /* ConnectionViewModelFailoverCountdownTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03A051323430141C16DAE0CB /* ConnectionViewModelFailoverCountdownTests.swift */; };
+		C0DE12520000000000000006 /* ConnectionViewModelHydraTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE12520000000000000005 /* ConnectionViewModelHydraTests.swift */; };
 		EE737ADF1AA2515AECCE9E00 /* CustomConfigCredentialsSelectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15586F1D3CEB46BDCA383ADA /* CustomConfigCredentialsSelectionTests.swift */; };
 		F45E4FA42F10638C00C9F0DB /* MockProtocolManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = F45E4FA32F10638C00C9F0DB /* MockProtocolManager.swift */; };
 		F45F19122D7A1D540028D0C2 /* UIConstants+ImagesAsset.swift in Sources */ = {isa = PBXBuildFile; fileRef = E90FD02627394FF100721874 /* UIConstants+ImagesAsset.swift */; };
@@ -1814,6 +1817,7 @@
 		1E006BC02C6B7AC300EE6389 /* PopupTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopupTypes.swift; sourceTree = "<group>"; };
 		1E022C472E93FDD600AF8AA7 /* TestLocalDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestLocalDatabase.swift; sourceTree = "<group>"; };
 		1E0492922F3F52120016B11F /* MockProtocolManagerType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockProtocolManagerType.swift; sourceTree = "<group>"; };
+		C0DE12520000000000000003 /* MockHydraProtocolChecking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockHydraProtocolChecking.swift; sourceTree = "<group>"; };
 		1E0492942F3F53C70016B11F /* MockCustomConfigRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockCustomConfigRepository.swift; sourceTree = "<group>"; };
 		1E0492982F3F59420016B11F /* MockWSNetEmergencyConnect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockWSNetEmergencyConnect.swift; sourceTree = "<group>"; };
 		1E04929C2F3F5CC20016B11F /* WSNetEmergencyConnectType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WSNetEmergencyConnectType.swift; sourceTree = "<group>"; };
@@ -2397,6 +2401,7 @@
 		B1983A010000000B /* WindowSetupServiceType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowSetupServiceType.swift; sourceTree = "<group>"; };
 		B1983A010000000E /* AppModulesManagers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModulesManagers.swift; sourceTree = "<group>"; };
 		C0DE10940000000000000001 /* AntiCensorshipScreenViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AntiCensorshipScreenViewModelTests.swift; sourceTree = "<group>"; };
+		C0DE12520000000000000001 /* ProtocolSwitchHydraTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtocolSwitchHydraTests.swift; sourceTree = "<group>"; };
 		8D43419135E255160E4903D4 /* ConnectionScreenHydraTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionScreenHydraTests.swift; sourceTree = "<group>"; };
 		C0DE11840000000000000001 /* PreferencesLogoutStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesLogoutStateTests.swift; sourceTree = "<group>"; };
 		C0DE5CR1BE2F4A00AABB1234 /* MockSessionKeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockSessionKeychainStore.swift; sourceTree = "<group>"; };
@@ -2712,6 +2717,7 @@
 		F45E4F9C2F105BB200C9F0DB /* MockLocationsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockLocationsManager.swift; sourceTree = "<group>"; };
 		F45E4FA02F105C8900C9F0DB /* FavouriteListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavouriteListViewModelTests.swift; sourceTree = "<group>"; };
 		03A051323430141C16DAE0CB /* ConnectionViewModelFailoverCountdownTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionViewModelFailoverCountdownTests.swift; sourceTree = "<group>"; };
+		C0DE12520000000000000005 /* ConnectionViewModelHydraTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionViewModelHydraTests.swift; sourceTree = "<group>"; };
 		15586F1D3CEB46BDCA383ADA /* CustomConfigCredentialsSelectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomConfigCredentialsSelectionTests.swift; sourceTree = "<group>"; };
 		F45E4FA32F10638C00C9F0DB /* MockProtocolManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockProtocolManager.swift; sourceTree = "<group>"; };
 		F465A6362D5D37EF00579B5F /* AppReviewManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppReviewManagerTests.swift; sourceTree = "<group>"; };
@@ -4069,6 +4075,7 @@
 			isa = PBXGroup;
 			children = (
 				1E0492922F3F52120016B11F /* MockProtocolManagerType.swift */,
+				C0DE12520000000000000003 /* MockHydraProtocolChecking.swift */,
 				1E0492B12F462A1D0016B11F /* MockWireguardAPIManager.swift */,
 				1E0492AF2F462A010016B11F /* MockWireguardIPManager.swift */,
 				1E0492AD2F4629B40016B11F /* MockAlertManager.swift */,
@@ -4447,6 +4454,7 @@
 			isa = PBXGroup;
 			children = (
 				C0DE10940000000000000001 /* AntiCensorshipScreenViewModelTests.swift */,
+				C0DE12520000000000000001 /* ProtocolSwitchHydraTests.swift */,
 				8D43419135E255160E4903D4 /* ConnectionScreenHydraTests.swift */,
 				C0DE11840000000000000001 /* PreferencesLogoutStateTests.swift */,
 				1E55B7212FBE149C0007BE80 /* GeneralTests.swift */,
@@ -6104,6 +6112,7 @@
 				15586F1D3CEB46BDCA383ADA /* CustomConfigCredentialsSelectionTests.swift */,
 				F45E4FA02F105C8900C9F0DB /* FavouriteListViewModelTests.swift */,
 				03A051323430141C16DAE0CB /* ConnectionViewModelFailoverCountdownTests.swift */,
+				C0DE12520000000000000005 /* ConnectionViewModelHydraTests.swift */,
 				927991532F86C7DD000BB9D0 /* SignUpViewModelHashTests.swift */,
 				927991552F86C7EB000BB9D0 /* LoginViewModelHashTests.swift */,
 				1EB56ACF4575D5BEBF428C36 /* PlanUpgradeViewModelRestoreTests.swift */,
@@ -8891,6 +8900,7 @@
 				92890E142F7C4917002EAB44 /* MockAntiCensorshipRepository.swift in Sources */,
 				F425B0A02F33C5450046D5E1 /* MockLocalPingManager.swift in Sources */,
 				C0DE10940000000000000002 /* AntiCensorshipScreenViewModelTests.swift in Sources */,
+				C0DE12520000000000000002 /* ProtocolSwitchHydraTests.swift in Sources */,
 				DDE032B150D201BBA9D4D9BA /* ConnectionScreenHydraTests.swift in Sources */,
 				C0DE11840000000000000002 /* PreferencesLogoutStateTests.swift in Sources */,
 				1E55B7222FBE14A40007BE80 /* GeneralTests.swift in Sources */,
@@ -8908,6 +8918,7 @@
 				F4433D112E8315800012EA34 /* MockKeychainManager.swift in Sources */,
 				92B7B5D22F92E3A0006B69DF /* PingDataRecordTests.swift in Sources */,
 				1E0492932F3F52120016B11F /* MockProtocolManagerType.swift in Sources */,
+				C0DE12520000000000000004 /* MockHydraProtocolChecking.swift in Sources */,
 				F465A63B2D5D3B7F00579B5F /* MockLogger.swift in Sources */,
 				927991562F86C7EB000BB9D0 /* LoginViewModelHashTests.swift in Sources */,
 				56F00404AE0636E8D0C672AF /* PlanUpgradeViewModelRestoreTests.swift in Sources */,
@@ -8918,6 +8929,7 @@
 				92B7B5E12F92EBCB006B69DF /* RealmToGRDBMigratorGoldenTests.swift in Sources */,
 				F45E4FA22F105C8900C9F0DB /* FavouriteListViewModelTests.swift in Sources */,
 				4D2DFFC09F3FE4ABC40DD5CA /* ConnectionViewModelFailoverCountdownTests.swift in Sources */,
+				C0DE12520000000000000006 /* ConnectionViewModelHydraTests.swift in Sources */,
 				EE737ADF1AA2515AECCE9E00 /* CustomConfigCredentialsSelectionTests.swift in Sources */,
 				C5A6F07B2F3D183E00AB34EF /* DisconnectReason.swift in Sources */,
 				1E04929A2F3F5C910016B11F /* MockWSNetEmergencyConnect.swift in Sources */,

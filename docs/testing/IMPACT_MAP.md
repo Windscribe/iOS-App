@@ -67,6 +67,8 @@ Purchase → `verifyReceipt` → session refresh (`ReceiptVerificationServiceImp
 
 **Building the config goes through the current tunnel.** The WireGuard key request and other API calls run before the old tunnel is stopped. If they fail as unreachable (`failOverFailed`, `unknownError` or the 30 s build timeout) while one of our tunnels is up, the app disconnects every profile the way a user disconnect does and retries the build once (`tryBuildingConfig`, #1249). The "Ignore SSL errors?" prompt (`APIUtil.swift`) is skipped while our tunnel is connected, so the user doesn't see it for a dead tunnel; with no tunnel it still shows on any failover failure.
 
+**A hydra-fronted location is WireGuard only** (`ConfigurationsManager+Hydra.swift`, !1703). A connect request for another protocol is turned into WireGuard through the entry, or refused with "Hydra needs WireGuard" when the saved mode is Manual with another protocol. A pick in the Change Protocol drawer is always refused with that alert, whatever the mode, and nothing connects (`ProtocolSwitchViewModel.selectProtocol`, #1252). There is no protocol failover on a fronted location: where `ConnectionViewModel` would start it after a failed connect, it ends at "Can't reach your hydra server" instead (`failOverUnlessHydra`, #1252, as Android's `endHydraWalk`). When the app's own protocol is turned into WireGuard (Auto mode), `ProtocolManager.useProtocol(named:)` makes WireGuard the current protocol, so the header and the preferred-protocol prompt show it.
+
 **On a connect failure:** retries first (`VPNManager+Connect.swift:107-185`):
 - WireGuard registration error → one forced credential refresh.
 - Timeout → next node.

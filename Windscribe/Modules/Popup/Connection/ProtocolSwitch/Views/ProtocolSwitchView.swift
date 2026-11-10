@@ -73,6 +73,11 @@ struct ProtocolSwitchView: View, ResponsivePopupLayoutProvider {
         .onAppear {
             viewModel.fallbackType = context.fallbackType
         }
+        .alert(item: $viewModel.hydraAlert) { alert in
+            Alert(title: Text(alert.title),
+                  message: Text(alert.message),
+                  dismissButton: .default(Text(TextsAsset.okay)))
+        }
     }
 
     /// Top section with icon, title, and description

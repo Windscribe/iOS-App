@@ -16,10 +16,18 @@ protocol ProtocolSwitchViewModel: ObservableObject {
     var protocols: [ProtocolDisplayItem] { get }
     var fallbackType: ProtocolFallbacksType { get }
     var errorDescription: String? { get }
+    var hydraAlert: ProtocolSwitchAlert? { get set }
 
     func selectProtocol(_ protocolItem: ProtocolDisplayItem)
     func cancelSelection()
     func dismiss()
+}
+
+/// An alert the protocol drawer shows over itself.
+struct ProtocolSwitchAlert: Identifiable, Equatable {
+    let id = UUID()
+    let title: String
+    let message: String
 }
 
 final class ProtocolSwitchViewModelImpl: ProtocolSwitchViewModel, ObservableObject {
@@ -30,6 +38,7 @@ final class ProtocolSwitchViewModelImpl: ProtocolSwitchViewModel, ObservableObje
     @Published var protocols: [ProtocolDisplayItem] = []
     @Published var fallbackType: ProtocolFallbacksType = .change
     @Published var errorDescription: String?
+    @Published var hydraAlert: ProtocolSwitchAlert?
 
     private let lookAndFeelRepository: LookAndFeelRepositoryType
     private let protocolManager: ProtocolManagerType
@@ -38,6 +47,7 @@ final class ProtocolSwitchViewModelImpl: ProtocolSwitchViewModel, ObservableObje
     private let wifiNetworkRepository: WifiNetworkRepository
     private let logger: FileLogger
     private let wifiManager: WifiManager
+    private let hydraProtocolChecking: HydraProtocolChecking
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -53,7 +63,8 @@ final class ProtocolSwitchViewModelImpl: ProtocolSwitchViewModel, ObservableObje
         vpnManager: VPNManager,
         wifiNetworkRepository: WifiNetworkRepository,
         logger: FileLogger,
-        wifiManager: WifiManager
+        wifiManager: WifiManager,
+        hydraProtocolChecking: HydraProtocolChecking
     ) {
         self.lookAndFeelRepository = lookAndFeelRepository
         self.protocolManager = protocolManager
@@ -62,6 +73,7 @@ final class ProtocolSwitchViewModelImpl: ProtocolSwitchViewModel, ObservableObje
         self.wifiNetworkRepository = wifiNetworkRepository
         self.logger = logger
         self.wifiManager = wifiManager
+        self.hydraProtocolChecking = hydraProtocolChecking
 
         isDarkMode = lookAndFeelRepository.isDarkMode
 
@@ -187,6 +199,12 @@ final class ProtocolSwitchViewModelImpl: ProtocolSwitchViewModel, ObservableObje
             }
 
         case .normal, .nextUp:
+            // A hydra-fronted location only works with WireGuard: say so instead of quietly connecting with WireGuard.
+            if case let .hydraNeedsWireGuard(location)? = hydraProtocolChecking.hydraRefusal(forProtocol: protocolItem.protocolName) {
+                hydraAlert = ProtocolSwitchAlert(title: TextsAsset.Connection.hydraNeedsWireGuardTitle,
+                                                 message: String(format: TextsAsset.Connection.hydraNeedsWireGuardMessage, location))
+                return
+            }
             // User manually selected a protocol to connect with
             let connectionType: ConnectionType = .failover
             protocolSelectionTrigger.send((protocolItem.protocolPort, connectionType))

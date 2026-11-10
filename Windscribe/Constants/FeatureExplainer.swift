@@ -15,6 +15,7 @@ enum FeatureExplainer {
     case connectedDNS
     case circumventCensorship
     case networkOptions
+    case hydra
 
     func getUrl() -> String {
         var endpoint = ""
@@ -31,6 +32,8 @@ enum FeatureExplainer {
             endpoint = "features/circumvent-censorship"
         case .networkOptions:
             endpoint = "features/network-options/"
+        case .hydra:
+            endpoint = "features/hydra"
         }
         return Links.base + endpoint
     }
