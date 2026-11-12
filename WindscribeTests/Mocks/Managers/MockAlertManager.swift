@@ -13,6 +13,7 @@ class MockAlertManager: AlertManager {
     var askUserCalled = false
     var lastMessage: String?
     var userResponse = false
+    var simpleAlerts: [(title: String, message: String)] = []
 
     func askUser(message: String, title: String = TextsAsset.error) async -> Bool {
         askUserCalled = true
@@ -33,7 +34,7 @@ class MockAlertManager: AlertManager {
     }
 
     func showSimpleAlert(title: String, message: String, buttonText: String) {
-        // No-op for tests
+        simpleAlerts.append((title: title, message: message))
     }
 
     func showSimpleAlert(viewController: UIViewController?, title: String, message: String, buttonText: String, completion: @escaping () -> Void) {

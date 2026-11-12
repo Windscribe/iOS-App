@@ -11,17 +11,19 @@ import Testing
 
 @Suite("Change Protocol on a hydra-fronted location")
 struct ProtocolSwitchHydraTests {
-    @Test("Picking another protocol shows Hydra needs WireGuard and does not connect",
+    @Test("Picking another protocol closes the drawer, shows Hydra needs WireGuard and does not connect",
           arguments: [VPNProtocolType.iKEv2, .udp, .tcp, .stealth, .wsTunnel])
     func refusedPick(proto: VPNProtocolType) {
         let fixture = Fixture(refusal: .hydraNeedsWireGuard(location: "Miami Florida Man"))
 
         fixture.sut.selectProtocol(Fixture.item(proto.identifier))
 
-        #expect(fixture.sut.hydraAlert?.title == TextsAsset.Connection.hydraNeedsWireGuardTitle)
-        #expect(fixture.sut.hydraAlert?.message == String(format: TextsAsset.Connection.hydraNeedsWireGuardMessage, "Miami Florida Man"))
+        #expect(fixture.alertManager.simpleAlerts.count == 1)
+        #expect(fixture.alertManager.simpleAlerts.first?.title == TextsAsset.Connection.hydraNeedsWireGuardTitle)
+        #expect(fixture.alertManager.simpleAlerts.first?.message
+            == String(format: TextsAsset.Connection.hydraNeedsWireGuardMessage, "Miami Florida Man"))
         #expect(fixture.protocolManager.onUserSelectProtocolCallCount == 0)
-        #expect(!fixture.sut.shouldDismiss)
+        #expect(fixture.sut.shouldDismiss)
         #expect(fixture.checker.refusalRequests == [proto.identifier])
     }
 
@@ -31,7 +33,7 @@ struct ProtocolSwitchHydraTests {
 
         fixture.sut.selectProtocol(Fixture.item(VPNProtocolType.iKEv2.identifier))
 
-        #expect(fixture.sut.hydraAlert == nil)
+        #expect(fixture.alertManager.simpleAlerts.isEmpty)
         #expect(fixture.protocolManager.onUserSelectProtocolCallCount == 1)
         #expect(fixture.protocolManager.lastUserSelectedProtocol?.protocolName == VPNProtocolType.iKEv2.identifier)
         #expect(fixture.protocolManager.lastUserSelectedConnectionType == .failover)
@@ -41,6 +43,7 @@ struct ProtocolSwitchHydraTests {
     private struct Fixture {
         let protocolManager = MockProtocolManagerType()
         let checker = MockHydraProtocolChecking()
+        let alertManager = MockAlertManager()
         let sut: ProtocolSwitchViewModelImpl
 
         init(refusal: VPNConfigurationErrors?) {
@@ -58,7 +61,8 @@ struct ProtocolSwitchHydraTests {
                 ),
                 logger: MockLogger(),
                 wifiManager: MockWifiManager(),
-                hydraProtocolChecking: checker
+                hydraProtocolChecking: checker,
+                alertManager: alertManager
             )
         }
 
